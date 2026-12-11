@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { USER_ROLE } from "../constants/user.constants";
+import { USER_ROLE } from "../constants/user.constants.js";
 
 const userScheme = new mongoose.Schema(
   {
@@ -35,11 +35,11 @@ const userScheme = new mongoose.Schema(
       default: USER_ROLE.CUSTOMER,
     },
     address: {
-      street: { type: String, required: true },
+      street: { type: String },
       city: { type: String },
       state: { type: String },
       country: { type: String },
-      postalCode: { type: String, required: [true, "Postal Code Required"] },
+      postalCode: { type: String },
     },
     isActive: {
       type: Boolean,

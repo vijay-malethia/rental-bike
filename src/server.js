@@ -5,6 +5,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 import connectDb from "./config/database.js";
+import authRoute from "./routes/auth.route.js";
 
 // Load env
 dotenv.config();
@@ -24,6 +25,9 @@ app.use(
 
 // Http logger
 app.use(morgan("dev"));
+
+// Auth
+app.use("/api/auth", authRoute);
 
 // Server Health check
 app.get("/api/health", (req, res) => {
