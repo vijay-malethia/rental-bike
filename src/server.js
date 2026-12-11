@@ -4,6 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 
+import connectDb from "./config/database.js";
+
 // Load env
 dotenv.config();
 
@@ -34,8 +36,17 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const startServer = async () => {
+  try {
+    await connectDb();
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+      console.log("Server Started");
+    });
+  } catch (error) {
+    console.log(`Application Start failed ${error.message}`);
+    process.exit(1);
+  }
+};
 
-app.listen(PORT, () => {
-  console.log("Server Started");
-});
+startServer();
