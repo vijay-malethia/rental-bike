@@ -6,6 +6,7 @@ import morgan from "morgan";
 
 import connectDb from "./config/database.js";
 import authRoute from "./routes/auth.route.js";
+import userRoute from "./routes/user.route.js";
 
 // Load env
 dotenv.config();
@@ -28,6 +29,9 @@ app.use(morgan("dev"));
 
 // Auth
 app.use("/api/auth", authRoute);
+
+// User
+app.use("/api/users", userRoute);
 
 // Server Health check
 app.get("/api/health", (req, res) => {

@@ -1,9 +1,10 @@
 import jwt from "jsonwebtoken";
 
-export const generateToken = (userId) => {
+export const generateToken = (user) => {
   return jwt.sign(
     {
-      id: userId,
+      id: user,
+      role: user.role,
     },
     process.env.JWT_SECRET,
     {
@@ -12,6 +13,6 @@ export const generateToken = (userId) => {
   );
 };
 
-export const verifyToken = (pass) => {
-  return jwt.verify(pass, process.env.JWT_SECRET);
+export const verifyToken = (token) => {
+  return jwt.verify(token, process.env.JWT_SECRET);
 };
