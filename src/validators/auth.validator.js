@@ -21,3 +21,15 @@ export const registerValidation = [
     .isIn(Object.values(USER_ROLE))
     .withMessage("Invalid user role"),
 ];
+
+export const loginValidation = [
+  body("email")
+    .trim()
+    .notEmpty()
+    .withMessage("Email is required")
+    .isEmail()
+    .withMessage("Please enter valid email")
+    .normalizeEmail(),
+
+  body("password").notEmpty().withMessage("Password is required"),
+];
