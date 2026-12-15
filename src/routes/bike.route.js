@@ -2,7 +2,12 @@ import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { authorize } from "../middlewares/role.middleware.js";
 import { USER_ROLE } from "../constants/user.constants.js";
-import { createBike, getBikes } from "../controllers/bike.controller.js";
+import {
+  createBike,
+  getBikeById,
+  getBikes,
+  updateBike,
+} from "../controllers/bike.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createBikeValidation } from "../validators/bike.validation.js";
 
@@ -17,5 +22,9 @@ router.post(
 );
 
 router.get("/", getBikes);
+
+router.get("/:id", getBikeById);
+
+router.patch("/:id", authenticate, authorize(USER_ROLE.OWNER), updateBike);
 
 export default router;

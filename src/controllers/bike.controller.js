@@ -102,3 +102,99 @@ export const getBikes = async (req, res) => {
     });
   }
 };
+
+export const getBikeById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const bike = await Bike.findOne({
+      _id: id,
+      isActive: true,
+    });
+    if (!bike) {
+      return res.status(404).json({
+        success: false,
+        message: "Bike not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: bike,
+    });
+  } catch (error) {
+    console.error("Get bike details error:", error);
+
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid bike ID",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch bike details",
+    });
+  }
+};
+
+export const updateBike = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const allowedFields = [
+      "name",
+      "brand",
+      "model",
+      "category",
+      "description",
+      "pricePerHour",
+      "pricePerDay",
+      "location",
+    ];
+
+    const updates = {};
+
+    // Only accept permitted fields
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    const bike = await Bike.findOneAndUpdate(
+      {
+        _id: id,
+        owner: req.user._id,
+        isActive: true,
+      },
+      updates,
+      { new: true, runValidators: true },
+    );
+    if (!bike) {
+      return res.status(404).json({
+        success: false,
+        message: "Bike not found or you are not its owner",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Bike updated successfully",
+      data: bike,
+    });
+  } catch (error) {
+    console.error("Update bike error:", error);
+
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid bike ID",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update bike",
+    });
+  }
+};
