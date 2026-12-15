@@ -7,6 +7,7 @@ import {
   getBikeById,
   getBikes,
   updateBike,
+  deleteBike,
 } from "../controllers/bike.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createBikeValidation } from "../validators/bike.validation.js";
@@ -26,5 +27,7 @@ router.get("/", getBikes);
 router.get("/:id", getBikeById);
 
 router.patch("/:id", authenticate, authorize(USER_ROLE.OWNER), updateBike);
+
+router.delete("/:id", authenticate, authorize(USER_ROLE.OWNER), deleteBike);
 
 export default router;

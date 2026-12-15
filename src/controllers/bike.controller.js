@@ -198,3 +198,50 @@ export const updateBike = async (req, res) => {
     });
   }
 };
+
+export const deleteBike = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const bike = await Bike.findOneAndUpdate(
+      {
+        _id: id,
+        owner: req.user._id,
+        isActive: true,
+      },
+      {
+        $set: {
+          isActive: false,
+        },
+      },
+      {
+        returnDocument: "after",
+      },
+    );
+    if (!bike) {
+      return res.status(404).json({
+        success: false,
+        message: "Bike not found or you are not it's owner",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Bike deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete bike error:", error);
+
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid bike ID",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete bike",
+    });
+  }
+};
