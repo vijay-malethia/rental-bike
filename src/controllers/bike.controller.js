@@ -245,3 +245,53 @@ export const deleteBike = async (req, res) => {
     });
   }
 };
+
+export const getMyBikes = async (req, res) => {
+  try {
+    const { page = 1, limit = 10, isActive } = req.query;
+
+    const currentPage = Math.max(1, Number(page) || 1);
+    const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
+
+    const filter = {
+      owner: req.user._id,
+    };
+
+    if (isActive !== undefined) {
+      if (!["true", "false"].includes(isActive)) {
+        return res.status(400).json({
+          success: false,
+          message: "isActive must be true or false",
+        });
+      }
+
+      filter.isActive = isActive === "true";
+    }
+
+    const skip = (currentPage - 1) * pageSize;
+
+    const [bikes, totalBikes] = await Promise.all([
+      Bike.find(filter).sort({ createdAt: -1 }).skip(skip).limit(pageSize),
+
+      Bike.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: bikes,
+      pagination: {
+        totalBikes,
+        currentPage,
+        totalPages: Math.ceil(totalBikes / pageSize),
+        pageSize,
+      },
+    });
+  } catch (error) {
+    console.error("Get my bikes error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch your bikes",
+    });
+  }
+};

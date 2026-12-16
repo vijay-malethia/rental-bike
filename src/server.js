@@ -8,24 +8,26 @@ import connectDb from "./config/database.js";
 import authRoute from "./routes/auth.route.js";
 import userRoute from "./routes/user.route.js";
 import bikeRoute from "./routes/bike.route.js";
+
+// Swagger
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./config/swagger.js";
+
 // Load env
 dotenv.config();
 
 // Init Express
 const app = express();
 
-// Global Middleware
+// Global middleware
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
-app.use(
-  express.urlencoded({
-    extended: true,
-  }),
-);
-
-// Http logger
+app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
+
+// Swagger
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Auth
 app.use("/api/auth", authRoute);
@@ -52,7 +54,7 @@ const startServer = async () => {
     await connectDb();
     const PORT = process.env.PORT || 5000;
     app.listen(PORT, () => {
-      console.log("Server Started");
+      console.log(`Server running at http://localhost:${PORT}`);
     });
   } catch (error) {
     console.log(`Application Start failed ${error.message}`);

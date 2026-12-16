@@ -8,6 +8,7 @@ import {
   getBikes,
   updateBike,
   deleteBike,
+  getMyBikes,
 } from "../controllers/bike.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createBikeValidation } from "../validators/bike.validation.js";
@@ -23,6 +24,8 @@ router.post(
 );
 
 router.get("/", getBikes);
+
+router.get("/my-bikes", authenticate, authorize(USER_ROLE.OWNER), getMyBikes);
 
 router.get("/:id", getBikeById);
 
