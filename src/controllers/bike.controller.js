@@ -1,4 +1,5 @@
 import Bike from "../models/bike.model.js";
+import uploadToCloudinary from "../utils/cloudinary.js";
 
 export const createBike = async (req, res) => {
   try {
@@ -13,6 +14,10 @@ export const createBike = async (req, res) => {
       location,
     } = req.body;
 
+    // Upload all images to Cloudinary
+    const uploadedImages = await Promise.all(
+      req.files.map((file) => uploadToCloudinary(file.buffer)),
+    );
     const bike = await Bike.create({
       name,
       brand,
@@ -21,17 +26,19 @@ export const createBike = async (req, res) => {
       description,
       pricePerHour,
       pricePerDay,
-      location,
+      location: location,
+      images: uploadedImages,
       owner: req.user._id,
     });
 
     return res.status(201).json({
       success: true,
-      message: "Bike successfully created",
+      message: "Bike created successfully",
       data: bike,
     });
   } catch (error) {
-    console.log(`Bike controller createbike error: ${error}`);
+    console.error("Create bike error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Failed to create bike",

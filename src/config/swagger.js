@@ -1,6 +1,7 @@
 import swaggerJsdoc from "swagger-jsdoc";
 import authDocs from "../docs/auth.docs.js";
 import userDocs from "../docs/user.docs.js";
+import bikeDocs from "../docs/bike.docs.js";
 
 const options = {
   definition: {
@@ -34,6 +35,7 @@ const options = {
     paths: {
       ...authDocs,
       ...userDocs,
+      ...bikeDocs,
     },
   },
 

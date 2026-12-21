@@ -12,6 +12,8 @@ import {
 } from "../controllers/bike.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createBikeValidation } from "../validators/bike.validation.js";
+import upload from "../middlewares/upload.middleware.js";
+import parseLocation from "../middlewares/parse-location.middleware.js";
 
 const router = Router();
 
@@ -19,6 +21,8 @@ router.post(
   "/",
   authenticate,
   authorize(USER_ROLE.OWNER),
+  upload.array("images", 5),
+  parseLocation,
   validate(createBikeValidation),
   createBike,
 );
