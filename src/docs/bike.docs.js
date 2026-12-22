@@ -240,39 +240,73 @@ const bikeDocs = {
     },
 
     patch: {
-      summary: "Update a bike",
       tags: ["Bikes"],
+      summary: "Update bike details",
+      description:
+        "Allows an authenticated owner to update bike details and optionally replace existing images. If no images are uploaded, existing images remain unchanged.",
       security: [{ bearerAuth: [] }],
+
       parameters: [
         {
           in: "path",
           name: "id",
           required: true,
-          schema: { type: "string" },
+          schema: {
+            type: "string",
+          },
+          description: "Bike ID",
         },
       ],
+
       requestBody: {
+        required: true,
         content: {
-          "application/json": {
+          "multipart/form-data": {
             schema: {
               type: "object",
               properties: {
-                name: { type: "string" },
-                brand: { type: "string" },
-                model: { type: "string" },
+                name: {
+                  type: "string",
+                  example: "Royal Enfield Classic 350",
+                },
+                brand: {
+                  type: "string",
+                  example: "Royal Enfield",
+                },
+                model: {
+                  type: "string",
+                  example: "Classic 350",
+                },
                 category: {
                   type: "string",
                   enum: ["scooter", "motorcycle", "electric"],
+                  example: "motorcycle",
                 },
-                description: { type: "string" },
-                pricePerHour: { type: "number" },
-                pricePerDay: { type: "number" },
+                description: {
+                  type: "string",
+                  example: "Updated bike description",
+                },
+                pricePerHour: {
+                  type: "number",
+                  example: 100,
+                },
+                pricePerDay: {
+                  type: "number",
+                  example: 900,
+                },
                 location: {
-                  type: "object",
-                  properties: {
-                    city: { type: "string" },
-                    state: { type: "string" },
-                    country: { type: "string" },
+                  type: "string",
+                  description: "JSON string containing city, state and country",
+                  example:
+                    '{"city":"Sangrur","state":"Punjab","country":"India"}',
+                },
+                images: {
+                  type: "array",
+                  description:
+                    "Optional. Upload up to 5 JPEG, PNG or WEBP images (5 MB each). Uploading new images replaces existing images.",
+                  items: {
+                    type: "string",
+                    format: "binary",
                   },
                 },
               },
@@ -280,11 +314,26 @@ const bikeDocs = {
           },
         },
       },
+
       responses: {
-        200: { description: "Bike updated successfully" },
-        400: { description: "Invalid input or bike ID" },
-        401: { description: "Unauthorized" },
-        404: { description: "Bike not found or not owned by you" },
+        200: {
+          description: "Bike updated successfully",
+        },
+        400: {
+          description: "Invalid bike ID or validation error",
+        },
+        401: {
+          description: "Unauthorized",
+        },
+        403: {
+          description: "Only owners can update bikes",
+        },
+        404: {
+          description: "Bike not found or owner mismatch",
+        },
+        500: {
+          description: "Internal server error",
+        },
       },
     },
 

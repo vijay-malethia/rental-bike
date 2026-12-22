@@ -33,7 +33,15 @@ router.get("/my-bikes", authenticate, authorize(USER_ROLE.OWNER), getMyBikes);
 
 router.get("/:id", getBikeById);
 
-router.patch("/:id", authenticate, authorize(USER_ROLE.OWNER), updateBike);
+router.patch(
+  "/:id",
+  authenticate,
+  authorize(USER_ROLE.OWNER),
+  upload.array("images", 5),
+  parseLocation,
+  updateBike,
+);
+
 
 router.delete("/:id", authenticate, authorize(USER_ROLE.OWNER), deleteBike);
 

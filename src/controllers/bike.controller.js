@@ -1,5 +1,8 @@
 import Bike from "../models/bike.model.js";
-import uploadToCloudinary from "../utils/cloudinary.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../utils/cloudinary.js";
 
 export const createBike = async (req, res) => {
   try {
@@ -145,6 +148,8 @@ export const getBikeById = async (req, res) => {
 };
 
 export const updateBike = async (req, res) => {
+  let uploadedImages = [];
+
   try {
     const { id } = req.params;
 
@@ -161,28 +166,53 @@ export const updateBike = async (req, res) => {
 
     const updates = {};
 
-    // Only accept permitted fields
+    // Ignore fields that were not provided or are empty
     for (const field of allowedFields) {
-      if (req.body[field] !== undefined) {
-        updates[field] = req.body[field];
+      const value = req.body[field];
+
+      if (value === undefined) continue;
+
+      if (typeof value === "string" && value.trim() === "") {
+        continue;
       }
+
+      updates[field] = value;
     }
 
-    const bike = await Bike.findOneAndUpdate(
-      {
-        _id: id,
-        owner: req.user._id,
-        isActive: true,
-      },
-      updates,
-      { new: true, runValidators: true },
-    );
+    // Find bike belonging to logged-in owner
+    const bike = await Bike.findOne({
+      _id: id,
+      owner: req.user._id,
+      isActive: true,
+    });
+
     if (!bike) {
       return res.status(404).json({
         success: false,
         message: "Bike not found or you are not its owner",
       });
     }
+
+    // Upload new images if provided
+    if (req.files?.length > 0) {
+      uploadedImages = await Promise.all(
+        req.files.map((file) => uploadToCloudinary(file.buffer)),
+      );
+
+      updates.images = uploadedImages;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide at least one field to update",
+      });
+    }
+
+    // Apply only provided updates
+    Object.assign(bike, updates);
+
+    await bike.save();
 
     return res.status(200).json({
       success: true,
@@ -195,7 +225,14 @@ export const updateBike = async (req, res) => {
     if (error.name === "CastError") {
       return res.status(400).json({
         success: false,
-        message: "Invalid bike ID",
+        message: "Invalid bike ID or field value",
+      });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
       });
     }
 
