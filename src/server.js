@@ -12,6 +12,7 @@ import bikeRoute from "./routes/bike.route.js";
 // Swagger
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
+import errorHandler from "./middlewares/error.handler.middleware.js";
 
 // Load env
 dotenv.config();
@@ -48,6 +49,8 @@ app.get("/api/health", (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use(errorHandler);
 
 const startServer = async () => {
   try {

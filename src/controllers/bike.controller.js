@@ -1,6 +1,6 @@
 import Bike from "../models/bike.model.js";
 import {
-  uploadToCloudinary,
+  uploadImagesWithRetry,
   deleteFromCloudinary,
 } from "../utils/cloudinary.js";
 
@@ -18,9 +18,7 @@ export const createBike = async (req, res) => {
     } = req.body;
 
     // Upload all images to Cloudinary
-    const uploadedImages = await Promise.all(
-      req.files.map((file) => uploadToCloudinary(file.buffer)),
-    );
+    const uploadedImages = await uploadImagesWithRetry(req.files);
     const bike = await Bike.create({
       name,
       brand,
@@ -195,9 +193,7 @@ export const updateBike = async (req, res) => {
 
     // Upload new images if provided
     if (req.files?.length > 0) {
-      uploadedImages = await Promise.all(
-        req.files.map((file) => uploadToCloudinary(file.buffer)),
-      );
+      uploadedImages = await uploadImagesWithRetry(req.files);
 
       updates.images = uploadedImages;
     }
